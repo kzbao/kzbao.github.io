@@ -1,14 +1,20 @@
-<!DOCTYPE HTML>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8">
     <title>Kevin Bao | Reading List</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#040a17" />
 
     <link rel="icon" type="img/ico" href="assets/piano.ico">
-    <link rel="preload" href="stylesheets/hack.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@700&family=B612+Mono&family=Fira+Sans&display=swap">
     <link rel="stylesheet" href="stylesheets/base.css">
+
+    <script>document.documentElement.className = 'js';</script>
+    <script defer src="scripts/flight.js"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-7MPK0QFS3R"></script>
     <script>
@@ -21,47 +27,81 @@
   </head>
 
   <body>
-    <main class="main">
-      <div>
-        <h1>Reading List</h1>
+    <a class="skip" href="#main">Skip to content</a>
 
-        <p>Here are some books and publications that I've found interesting and useful.</p>
-      </div>
+    <header class="hud">
+      <a class="hud__home" href="./" aria-label="Kevin Bao, home">KZB</a>
+    </header>
 
-      <div>
-        <h2>Nonfiction Books</h2>
+    <main id="main">
+      <section class="launch launch--brief">
+        <div class="launch__copy">
+          <p class="kicker">Ground school</p>
+          <h1>Reading List</h1>
+          <p class="lede">Here are some books and publications that I've found interesting and useful.</p>
+        </div>
+      </section>
 
-        <ul>
-          <li><a href="https://www.amazon.com/Networks-Crowds-Markets-Reasoning-Connected/dp/0521195330">Networks, Crowds, and Markets: Reasoning about a Highly Connected World</a> &mdash; Economics meets computer science. This book includes a good number of topics at the forefront of these fields and relates them to our world. It is mathematically rigorous so it can be a dry read, but I find the topics covered extremely fascinating.</li>
-          <li><a href="https://www.amazon.com/Who-Gets-What-Why-Matchmaking/dp/0544705289">Who Gets What ― and Why: The New Economics of Matchmaking and Market Design</a> &mdash; Market design is a relatively new topic within economics that attempts to formalize markets and the underlying forces that shape them. This is a good introduction to that written by a Nobel Prize winner.</li>
-          <li><a href="https://www.amazon.com/Predictably-Irrational-Hidden-Forces-Decisions/dp/B0014EAHNQ">Predictably Irrational</a> &mdash; A fun read that illustrates how humans can be quite irrational sometimes but in the most predictable of ways.</li>
-          <li><a href="https://www.amazon.com/Sapiens-Humankind-Yuval-Noah-Harari/dp/0062316117">Sapiens: A Brief History of Humankind</a> &mdash; Self-explanatory from the title, this is an interesting read for anyone who wonders how we got here as a species.</li>
-          <li><a href="https://www.amazon.com/Innovators-Hackers-Geniuses-Created-Revolution/dp/1476708703">The Innovators: How a Group of Hackers, Geniuses, and Geeks Created the Digital Revolution</a> &mdash; A wonderful survey of the computer age and the people who made it happen.</li>
-          <li><a href="https://www.amazon.com/High-Output-Management-Andrew-Grove/dp/0679762884">High Output Management</a> &mdash; The best summary of good management principles I've read to date.</li>
-          <li><a href="https://www.amazon.com/dp/B07QYCHJ7V">An Elegant Puzzle: Systems of Engineering Management</a> &mdash; One of my mentors used to remark that most engineers don't enter industry to become managers so resources on becoming one are scarce. This has been the best read on engineering management specifically.</li>
-          <li><a href="https://www.amazon.com/Options-as-Strategic-Investment-Fifth/dp/0735204659">Options as a Strategic Investment</a> &mdash; Trading options is almost a second job of mine at times and this book is an amazing resource on a variety of strategies that can be applied in all kinds of market conditions. My thesis is that certain market inefficiencies exist in the options market in a predictably irrational way.</li>
-        </ul>
-      </div>
+      <div class="route">
+        <section class="leg">
+          <header class="wpt" data-wpt="Nonfiction" data-alt="1000" data-hdg="75">
+            <p class="wpt__tag">Wpt 1</p>
+            <h2>Nonfiction Books</h2>
+          </header>
 
-      <div>
-        <h2>Fiction Books</h2>
+          <ul class="list">
+            <li><a href="https://www.amazon.com/Networks-Crowds-Markets-Reasoning-Connected/dp/0521195330">Networks, Crowds, and Markets: Reasoning about a Highly Connected World</a> &mdash; Economics meets computer science. This book includes a good number of topics at the forefront of these fields and relates them to our world. It is mathematically rigorous so it can be a dry read, but I find the topics covered extremely fascinating.</li>
+            <li><a href="https://www.amazon.com/Who-Gets-What-Why-Matchmaking/dp/0544705289">Who Gets What ― and Why: The New Economics of Matchmaking and Market Design</a> &mdash; Market design is a relatively new topic within economics that attempts to formalize markets and the underlying forces that shape them. This is a good introduction to that written by a Nobel Prize winner.</li>
+            <li><a href="https://www.amazon.com/Predictably-Irrational-Hidden-Forces-Decisions/dp/B0014EAHNQ">Predictably Irrational</a> &mdash; A fun read that illustrates how humans can be quite irrational sometimes but in the most predictable of ways.</li>
+            <li><a href="https://www.amazon.com/Sapiens-Humankind-Yuval-Noah-Harari/dp/0062316117">Sapiens: A Brief History of Humankind</a> &mdash; Self-explanatory from the title, this is an interesting read for anyone who wonders how we got here as a species.</li>
+            <li><a href="https://www.amazon.com/Innovators-Hackers-Geniuses-Created-Revolution/dp/1476708703">The Innovators: How a Group of Hackers, Geniuses, and Geeks Created the Digital Revolution</a> &mdash; A wonderful survey of the computer age and the people who made it happen.</li>
+            <li><a href="https://www.amazon.com/High-Output-Management-Andrew-Grove/dp/0679762884">High Output Management</a> &mdash; The best summary of good management principles I've read to date.</li>
+            <li><a href="https://www.amazon.com/dp/B07QYCHJ7V">An Elegant Puzzle: Systems of Engineering Management</a> &mdash; One of my mentors used to remark that most engineers don't enter industry to become managers so resources on becoming one are scarce. This has been the best read on engineering management specifically.</li>
+            <li><a href="https://www.amazon.com/Options-as-Strategic-Investment-Fifth/dp/0735204659">Options as a Strategic Investment</a> &mdash; Trading options is almost a second job of mine at times and this book is an amazing resource on a variety of strategies that can be applied in all kinds of market conditions. My thesis is that certain market inefficiencies exist in the options market in a predictably irrational way.</li>
+          </ul>
+        </section>
 
-        <ul>
-          <li><a href="https://www.amazon.com/gp/product/7119005901">Romance of the Three Kingdoms</a></li>
-          <li><a href="https://www.amazon.com/Slaughterhouse-Five-Novel-Modern-Library-Novels/dp/0385333846">Slaughterhouse Five</a></li>
-          <li><a href="https://www.amazon.com/Three-Body-Problem-Cixin-Liu/dp/0765382032">The Three Body Problem</a></li>
-        </ul>
-      </div>
+        <section class="leg">
+          <header class="wpt" data-wpt="Fiction" data-alt="2000" data-hdg="100">
+            <p class="wpt__tag">Wpt 2</p>
+            <h2>Fiction Books</h2>
+          </header>
 
-      <div>
-        <h2>News</h2>
+          <ul class="list">
+            <li><a href="https://www.amazon.com/gp/product/7119005901">Romance of the Three Kingdoms</a></li>
+            <li><a href="https://www.amazon.com/Slaughterhouse-Five-Novel-Modern-Library-Novels/dp/0385333846">Slaughterhouse Five</a></li>
+            <li><a href="https://www.amazon.com/Three-Body-Problem-Cixin-Liu/dp/0765382032">The Three Body Problem</a></li>
+          </ul>
+        </section>
 
-        <ul>
-          <li><a href="https://www.economist.com/">The Economist</a></li>
-          <li><a href="https://www.wsj.com/">The Wall Street Journal</a></li>
-          <li><a href="https://news.ycombinator.com/">Hacker News</a></li>
-        </ul>
+        <section class="leg">
+          <header class="wpt" data-wpt="News" data-alt="1000" data-hdg="135">
+            <p class="wpt__tag">Wpt 3</p>
+            <h2>News</h2>
+          </header>
+
+          <ul class="list">
+            <li><a href="https://www.economist.com/">The Economist</a></li>
+            <li><a href="https://www.wsj.com/">The Wall Street Journal</a></li>
+            <li><a href="https://news.ycombinator.com/">Hacker News</a></li>
+          </ul>
+        </section>
       </div>
     </main>
+
+    <footer class="lz">
+      <div class="lz__in">
+        <div class="wpt" data-wpt="Landing" data-alt="0" data-hdg="202">
+          <p class="wpt__tag">LZ</p>
+          <p class="lz__title">Touchdown.</p>
+        </div>
+        <p class="lz__log"><span data-flight-log hidden></span><a href="#top">Relaunch</a></p>
+      </div>
+      <svg class="lz__sock" viewBox="0 0 90 92" aria-hidden="true">
+        <path d="M14 6v86" fill="none" stroke="#040a17" stroke-width="3" />
+        <path d="M16 12l14 1.4v23.2L16 38zM44 14.8l14 1.4v17.6l-14 1.4zM72 17.6L86 19v12l-14 1.4z" fill="#ff7a3d" />
+        <path d="M30 13.4l14 1.4v20.4l-14 1.4zM58 16.2l14 1.4v14.8l-14 1.4z" fill="#fff4e0" />
+      </svg>
+    </footer>
   </body>
 </html>
