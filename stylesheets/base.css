@@ -1,131 +1,1553 @@
+/* kevinbao.com: flight instruments
+ *
+ * Scrolling the page is the flight. A HUD strip rides the top of the screen,
+ * an altitude tape rides the right edge on wide screens, and a thin flight
+ * path threads the sections together. scripts/flight.js drives the readouts;
+ * without it the page is a plain, readable route.
+ */
+
+/* ---------- Tokens ---------- */
+
 :root {
-  --color-bg: #011627;
-  --color-text: #D6DEEB;
-  --color-primary: #20C20E;
-  --color-secondary: #00E5FF;
-  --color-primary-glow: rgba(32, 194, 14, 0.5);
+  color-scheme: dark;
+
+  /* sky, from high and dark to low and hazy */
+  --sky-0: #040a17;
+  --sky-1: #061229;
+  --sky-2: #0a2040;
+  --sky-3: #0f3056;
+  --sky-4: #183f68;
+
+  --ink: #e7eef8;
+  --ink-2: #c0cde0;
+
+  --hud-rgb: 98 240 164;
+  --hud: rgb(var(--hud-rgb));
+  --amber-rgb: 255 184 77;
+  --amber: rgb(var(--amber-rgb));
+  --line: rgb(var(--hud-rgb) / .26);
+  --glass: rgb(4 10 23 / .78);
+
+  /* B612 is the typeface Airbus commissioned for cockpit displays */
+  --display: "B612", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "B612 Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  --hud-h: 52px;
+  --pad: 18px;       /* page edge */
+  --gutter: 36px;    /* room for the flight path, left of the text */
+  --track-x: 13px;   /* flight path, measured from the page edge */
+  --coil: 6px;       /* radius of a thermal turn (read by flight.js) */
+  --wrap: 1080px;
+  --measure: 41rem;
+  --edge: max(var(--pad), calc((100% - var(--wrap)) / 2));
+
+  --i-glider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.5 10.5C4.5 4 19.5 4 22.5 10.5 18.5 7.4 5.5 7.4 1.5 10.5Z'/%3E%3Cpath d='M4.4 8.9 12 19M9 7.9l3 11.1M15 7.9 12 19M19.6 8.9 12 19' fill='none' stroke='%23000' stroke-width='.7'/%3E%3Ccircle cx='12' cy='20' r='2.1'/%3E%3C/svg%3E");
 }
 
-@font-face {
-  font-family: 'Hack';
-  src: url('hack.woff2') format('woff2');
-  font-display: swap;
-}
-
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: 'Hack', monospace;
-}
-
-main {
-  margin: 40px auto;
-  max-width: 960px;
-  padding: 0 10px;
-}
-
-main>div {
-  margin-bottom: 40px;
-}
-
-h1 {
-  color: var(--color-primary);
-  font-size: 4em;
-  margin-bottom: 40px;
-  margin-top: 0;
-  text-align: center;
-}
-
-@media (max-width: 640px) {
-  h1 {
-    font-size: 3em;
+@media (min-width: 768px) {
+  :root {
+    --hud-h: 58px;
+    --pad: 32px;
+    --gutter: 76px;
+    --track-x: 30px;
+    --coil: 9px;
   }
 }
 
-h2 {
-  color: var(--color-secondary);
-  font-size: 2em;
+@media (min-width: 1100px) {
+  :root {
+    --pad: 40px;
+    --gutter: 96px;
+    --track-x: 38px;
+  }
 }
 
-p {
-  line-height: 1.25em;
-  margin-bottom: 10px;
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--hud-h) + 24px);
+  scrollbar-color: rgb(var(--hud-rgb) / .35) var(--sky-0);
+}
+
+body {
+  margin: 0;
+  background: var(--sky-0);
+  color: var(--ink);
+  font: 400 1.0625rem/1.72 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(var(--hud-rgb) / .28);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
 }
 
 a {
-  color: var(--color-primary);
-  text-decoration: none;
-  position: relative;
+  color: var(--hud);
+  text-decoration-color: rgb(var(--hud-rgb) / .5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  transition: color .15s, text-decoration-color .15s;
 }
 
-a.underline-animate::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -2px;
-  left: 0;
-  background-color: var(--color-primary);
-  transition: width 0.3s ease-in-out;
+a:hover {
+  color: #fff;
+  text-decoration-color: var(--amber);
 }
 
-a.underline-animate:hover::after,
-a.underline-animate:focus::after {
-  width: 100%;
-}
-
-.btn-outline {
-  display: inline-block;
-  padding: 10px 20px;
-  border: 2px solid var(--color-primary);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-primary);
-  font-family: inherit;
-  font-size: inherit;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-}
-
-.btn-outline:hover,
-.btn-outline:focus {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  box-shadow: 0 0 15px var(--color-primary-glow);
-}
-
-.btn-outline:active {
-  transform: scale(0.98);
+p {
+  margin: 0 0 1.05em;
 }
 
 img {
-  object-fit: contain;
   max-width: 100%;
-  max-height: 100%;
 }
 
-.photo-grid {
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--hud);
+  color: var(--sky-0);
+  font: 400 .75rem var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+/* ---------- HUD strip ---------- */
+
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--hud-h);
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  background: linear-gradient(rgb(4 10 23 / .9), rgb(4 10 23 / .66));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-bottom: 1px solid var(--line);
+  color: var(--hud);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* a ruler along the bottom edge of the strip */
+.hud::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 12px);
+  pointer-events: none;
+}
+
+.hud__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: -4px;
+  padding: 6px 6px 6px 4px;
+  color: var(--ink);
+  font: 700 .875rem/1 var(--display);
+  letter-spacing: .16em;
+  text-decoration: none;
+}
+
+.hud__home::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: var(--hud);
+  -webkit-mask: var(--i-glider) center / contain no-repeat;
+  mask: var(--i-glider) center / contain no-repeat;
+}
+
+.hud__home:hover {
+  color: var(--hud);
+}
+
+.hud__inst {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-width: 0;
+}
+
+.inst {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
+  gap: 2px;
+  line-height: 1;
 }
 
-.photo-grid a {
-  display: block;
+.inst__k {
+  color: rgb(var(--hud-rgb) / .78);
+  font-size: .5625rem;
+  letter-spacing: .14em;
+}
+
+.inst__k small {
+  font-size: inherit;
+}
+
+.inst__v {
+  font: 700 .875rem/1 var(--display);
+  letter-spacing: .03em;
+  white-space: pre;
+}
+
+.inst--wpt {
+  display: none;
+  margin-right: auto;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.inst--wpt .inst__v {
   overflow: hidden;
-  border-radius: 4px;
+  max-width: 17ch;
+  color: var(--ink);
+  letter-spacing: .1em;
+  text-overflow: ellipsis;
 }
 
-.photo-grid img {
-  transition: transform 0.4s ease, filter 0.4s ease;
+.hdgtape {
+  display: none;
+}
+
+/* wind: the arrow points the way the wind is blowing, nose-up */
+.inst--wind {
+  grid-template-columns: auto auto;
+  column-gap: 7px;
+}
+
+.vane {
+  position: relative;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.vane::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  width: 8px;
+  height: 14px;
+  margin-left: -4px;
+  background: var(--amber);
+  clip-path: polygon(50% 100%, 0 45%, 36% 45%, 36% 0, 64% 0, 64% 45%, 100% 45%);
+}
+
+[data-vario="climb"] .inst--vario .inst__v,
+[data-vario="climb"] .alttape__vario b {
+  color: var(--hud);
+}
+
+[data-vario="sink"] .inst--vario .inst__v,
+[data-vario="sink"] .alttape__vario b {
+  color: var(--amber);
+}
+
+.inst--vario .inst__v,
+.alttape__vario b {
+  color: var(--ink-2);
+}
+
+@media (max-width: 419px) {
+  .inst--wind .inst__k small,
+  .inst--vario .inst__k small {
+    display: none;
+  }
+}
+
+/* the smallest phones keep the wind arrow and drop its numbers */
+@media (max-width: 389px) {
+  .hud,
+  .hud__inst {
+    gap: 11px;
+  }
+
+  .inst--wind > :not(.vane) {
+    display: none;
+  }
+}
+
+@media (min-width: 560px) {
+  .hud,
+  .hud__inst {
+    gap: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .inst--wpt {
+    display: grid;
+  }
+
+  /* heading tape, dead centre over the route */
+  .inst--hdg {
+    position: absolute;
+    left: 50%;
+    justify-items: center;
+    transform: translateX(-50%);
+  }
+
+  .inst--hdg .inst__k {
+    position: absolute;
+    right: calc(50% + 26px);
+    bottom: 2px;
+  }
+
+  .hdgtape {
+    position: relative;
+    display: block;
+    width: min(32vw, 348px);
+    height: 23px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  }
+
+  /* 720 degrees of tape at 3px per degree; flight.js slides it */
+  .hdgtape > div {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2160px;
+    height: 100%;
+    background:
+      repeating-linear-gradient(90deg, rgb(var(--hud-rgb) / .85) 0 1px, transparent 1px 30px) 0 100% / 100% 6px no-repeat,
+      repeating-linear-gradient(90deg, rgb(var(--hud-rgb) / .45) 0 1px, transparent 1px 15px) 0 100% / 100% 3px no-repeat;
+    will-change: transform;
+  }
+
+  .hdgtape span {
+    position: absolute;
+    top: 0;
+    font-size: .625rem;
+    letter-spacing: .06em;
+    transform: translateX(-50%);
+  }
+
+  .hdgtape::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    margin-left: -4px;
+    border: 4px solid transparent;
+    border-top: 0;
+    border-bottom: 6px solid var(--amber);
+  }
+}
+
+/* ---------- Altitude tape (wide screens) ---------- */
+
+.alttape {
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 560px) {
+  .inst--alt,
+  .inst--vario {
+    display: none;
+  }
+
+  .alttape {
+    position: fixed;
+    z-index: 55;
+    top: calc(50% + var(--hud-h) / 2);
+    right: max(20px, calc((100vw - var(--wrap)) / 2 - 12px));
+    display: block;
+    width: 104px;
+    height: min(50vh, 340px);
+    color: var(--hud);
+    font-family: var(--mono);
+    text-shadow: 0 0 6px var(--sky-0), 0 0 2px var(--sky-0);
+    text-transform: uppercase;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .alttape p {
+    margin: 0;
+  }
+
+  .alttape small {
+    color: rgb(var(--hud-rgb) / .78);
+    font-size: .5625rem;
+    letter-spacing: .14em;
+  }
+
+  .alttape__win {
+    position: absolute;
+    inset: 0 20px 0 0;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgb(4 10 23 / 0), rgb(4 10 23 / .42));
+    border-right: 1px solid var(--line);
+    -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  }
+
+  /* 0 to 8,000 ft at 10px per 100 ft; flight.js slides it */
+  .alttape__scale {
+    position: absolute;
+    inset: auto 0 50%;
+    height: 800px;
+    background: repeating-linear-gradient(0deg, rgb(var(--hud-rgb) / .7) 0 1px, transparent 1px 10px) 100% 100% / 6px 100% no-repeat;
+    will-change: transform;
+  }
+
+  .alttape__scale span {
+    position: absolute;
+    right: 0;
+    padding-right: 17px;
+    font-size: .625rem;
+    line-height: 1;
+    letter-spacing: .06em;
+    transform: translateY(50%);
+  }
+
+  .alttape__scale span::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 12px;
+    height: 1px;
+    background: var(--hud);
+  }
+
+  .alttape__box {
+    position: absolute;
+    inset: 50% 20px auto 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    height: 32px;
+    padding: 0 9px 0 0;
+    background: var(--glass);
+    border: 1px solid var(--hud);
+    border-right-width: 3px;
+    font: 700 1.0625rem/30px var(--display);
+    letter-spacing: .03em;
+    text-shadow: none;
+    transform: translateY(-50%);
+  }
+
+  /* vertical speed: green climbs from the centre line, amber sinks */
+  .alttape__vsi {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 12px;
+    background:
+      linear-gradient(var(--hud) 0 0) 0 50% / 100% 1px no-repeat,
+      repeating-linear-gradient(rgb(var(--hud-rgb) / .5) 0 1px, transparent 1px 10%) 100% 0 / 4px 100% no-repeat;
+    border-right: 1px solid var(--line);
+    -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+    mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  }
+
+  .alttape__vsi i {
+    position: absolute;
+    left: 2px;
+    width: 5px;
+    height: 50%;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+
+  .alttape__vsi i:first-child {
+    bottom: 50%;
+    background: var(--hud);
+    transform-origin: 50% 100%;
+  }
+
+  .alttape__vsi i:last-child {
+    top: 50%;
+    background: var(--amber);
+    transform-origin: 50% 0;
+  }
+
+  .alttape__vario {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font: 700 .9375rem/1 var(--display);
+    letter-spacing: .03em;
+    white-space: pre;
+  }
+}
+
+/* ---------- Launch ---------- */
+
+.launch {
+  position: relative;
+  display: grid;
+  margin-top: calc(-1 * var(--hud-h));
+  background: var(--sky-1);
+}
+
+.launch > * {
+  grid-area: 1 / 1;
+}
+
+.launch__copy {
+  z-index: 3;
+  align-self: end;
+  padding: 0 var(--edge) 26px calc(var(--edge) + var(--gutter));
+  pointer-events: none;
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  margin: 0;
+  color: var(--hud);
+  font: 400 .6875rem/1.4 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* the lead-in line gives way first on narrow screens */
+.kicker::before {
+  content: "";
+  flex: 0 1 26px;
+  min-width: 10px;
+  height: 1px;
+  background: currentColor;
+}
+
+.kicker i {
+  color: rgb(var(--hud-rgb) / .5);
+  font-style: normal;
+}
+
+.launch__copy .kicker,
+.cue {
+  text-shadow: 0 0 6px var(--sky-0), 0 0 2px var(--sky-0);
+}
+
+h1 {
+  margin: .3em 0 0 -.04em;
+  color: #fff;
+  font: 700 clamp(2.05rem, min(10vw, 12.5vh), 5.6rem)/1.02 var(--display);
+  letter-spacing: -.03em;
+  text-shadow: 0 2px 28px rgb(4 10 23 / .55);
+}
+
+h1 span {
+  display: block;
+}
+
+h1 b {
+  color: var(--amber);
+}
+
+.cue {
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  margin: 1.5rem 0 0;
+  color: var(--ink-2);
+  font: 400 .6875rem/1 var(--mono);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.cue::before {
+  content: "";
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(var(--hud), rgb(var(--hud-rgb) / 0));
+  transform-origin: 50% 0;
+  animation: cue 2.4s var(--ease) infinite;
+}
+
+@keyframes cue {
+  0% { transform: scaleY(0); opacity: 0; }
+  35% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* the panorama is the launch view; the HUD is drawn over it */
+.visor {
+  position: relative;
+  isolation: isolate;
+  height: 62vh;
+  height: 62svh;
+  min-height: 340px;
+  margin-bottom: 104px;
+}
+
+/* swiping up or down scrolls the page; flight.js hands sideways swipes to the viewer */
+#panorama {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+#panorama:fullscreen {
+  touch-action: none;
+}
+
+.visor::before,
+.visor::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.visor::before {
+  height: 150px;
+  background: linear-gradient(rgb(4 10 23 / .72), rgb(4 10 23 / 0));
+}
+
+/* the view dissolves into the sky the route flies through */
+.visor::after {
+  inset: auto 0 -1px;
+  height: 60%;
+  background: linear-gradient(rgb(6 18 41 / 0), rgb(6 18 41 / .42) 40%, rgb(6 18 41 / .86) 76%, var(--sky-1));
+}
+
+.visor__hud {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  color: var(--hud);
+  font: 400 .625rem/1.5 var(--mono);
+  letter-spacing: .16em;
+  text-shadow: 0 0 6px var(--sky-0), 0 0 2px var(--sky-0);
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s .2s;
+}
+
+.is-live > .visor__hud {
+  opacity: 1;
+}
+
+.visor__note {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--hud-h) + 16px);
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 7px 11px 7px 10px;
+  background: rgb(4 10 23 / .5);
+  border-left: 2px solid var(--hud);
+  text-shadow: none;
+}
+
+.visor__note span {
+  color: var(--ink-2);
+}
+
+.by-touch,
+.by-keys {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .by-mouse {
+    display: none;
+  }
+
+  .by-touch {
+    display: inline;
+  }
+}
+
+/* keyboard focus on the panorama: bracket the view and say which keys work */
+#panorama:focus-visible {
+  outline: 0;
+}
+
+#panorama:focus-visible + .visor__hud::after {
+  --c: linear-gradient(var(--amber) 0 0);
+  content: "";
+  position: absolute;
+  inset: calc(var(--hud-h) + 8px) 8px 26%;
+  background:
+    var(--c) 0 0 / 28px 2px, var(--c) 0 0 / 2px 28px,
+    var(--c) 100% 0 / 28px 2px, var(--c) 100% 0 / 2px 28px,
+    var(--c) 0 100% / 28px 2px, var(--c) 0 100% / 2px 28px,
+    var(--c) 100% 100% / 28px 2px, var(--c) 100% 100% / 2px 28px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px var(--sky-0));
+}
+
+#panorama:focus-visible + .visor__hud .visor__note {
+  border-left-color: var(--amber);
+}
+
+#panorama:focus-visible + .visor__hud :is(.by-mouse, .by-touch) {
+  display: none;
+}
+
+#panorama:focus-visible + .visor__hud .by-keys {
+  display: inline;
+}
+
+.ladder {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(58vw, 280px);
+  height: 44%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+
+/* pitch ladder: one rung per 10 degrees, dashed below the horizon */
+.rung {
+  --seg: linear-gradient(rgb(var(--hud-rgb) / .9) 0 0);
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--seg) 22% 0 / 24% 100% no-repeat, var(--seg) 78% 0 / 24% 100% no-repeat;
+  will-change: transform;
+}
+
+.rung--below {
+  --seg: repeating-linear-gradient(90deg, rgb(var(--hud-rgb) / .9) 0 5px, transparent 5px 9px);
+}
+
+.rung--horizon {
+  background: var(--seg) 0 0 / 40% 100% no-repeat, var(--seg) 100% 0 / 40% 100% no-repeat;
+}
+
+.rung::before,
+.rung::after {
+  content: attr(data-deg);
+  position: absolute;
+  top: -7px;
+  left: 4%;
+  line-height: 14px;
+  letter-spacing: .04em;
+}
+
+.rung::after {
+  left: auto;
+  right: 4%;
+}
+
+.reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 18px;
+  margin: -11.5px 0 0 -22px;
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px var(--sky-0));
+}
+
+@media (min-width: 768px) {
+  .visor {
+    height: 86vh;
+    height: 86svh;
+    min-height: 460px;
+    max-height: 920px;
+    margin-bottom: 0;
+  }
+
+  .visor__note {
+    left: calc(var(--edge) + var(--gutter));
+  }
+
+  .launch__copy {
+    padding-bottom: 34px;
+  }
+}
+
+/* inner pages: no panorama, just the sky */
+.launch--brief {
+  display: block;
+  margin-top: 0;
+}
+
+.launch--brief .launch__copy {
+  position: relative;
+  padding-top: clamp(52px, 11vh, 124px);
+  padding-bottom: 4px;
+  pointer-events: auto;
+}
+
+.launch--brief h1 {
+  font-size: clamp(2.3rem, 7.4vw, 4.6rem);
+}
+
+.lede {
+  max-width: var(--measure);
+  margin: 1.1rem 0 0;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+
+/* ---------- Pannellum, restyled ---------- */
+
+.pnlm-container {
+  background: radial-gradient(120% 90% at 50% 20%, var(--sky-4), var(--sky-1) 70%);
+  font-family: var(--mono);
+}
+
+.pnlm-controls-container {
+  top: calc(var(--hud-h) + 10px);
+  right: max(12px, calc(var(--edge) - 6px));
+  left: auto;
+}
+
+#panorama:fullscreen .pnlm-controls-container {
+  top: 6px;
+  right: 12px;
+}
+
+.pnlm-controls {
+  margin-top: 6px;
+  background-color: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.pnlm-control:hover {
+  background-color: rgb(var(--hud-rgb) / .2);
+}
+
+.pnlm-zoom-out {
+  border-top-color: var(--line);
+}
+
+/* the stock sprite, redrawn as HUD strokes (same 26px cells) */
+.pnlm-sprite {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='208' fill='none' stroke='%2362f0a4' stroke-width='1.6'%3E%3Cpath d='M13 8v10M8 13h10M8 39h10M6 62v-4h4M16 58h4v4M20 68v4h-4M10 72H6v-4M6 88h4v-4M20 88h-4v-4M6 94h4v4M20 94h-4v4M13 114v1M13 117v4M13 149v-12M8 142l5-5 5 5'/%3E%3Ccircle cx='13' cy='117' r='7'/%3E%3Ccircle cx='13' cy='169' r='6.5'/%3E%3Ccircle cx='13' cy='195' r='6.5'/%3E%3Ccircle cx='13' cy='195' r='2' fill='%2362f0a4'/%3E%3C/svg%3E");
+}
+
+.pnlm-load-box {
+  width: 220px;
+  margin-left: -110px;
+  background: none;
+  color: var(--hud);
+  font-size: .6875rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.pnlm-load-box p {
+  margin: 14px 0;
+}
+
+.pnlm-lbar {
+  height: 3px;
+  border-color: var(--line);
+}
+
+.pnlm-lbar-fill,
+.pnlm-loading {
+  background: var(--hud);
+}
+
+.pnlm-info-box {
+  background: var(--glass);
+  border: 1px solid var(--amber);
+  color: var(--ink);
+  font-size: .75rem;
+}
+
+/* ---------- Route ---------- */
+
+.route {
+  position: relative;
+  z-index: 1;
+  padding: 4px var(--edge) 72px calc(var(--edge) + var(--gutter));
+  background: linear-gradient(var(--sky-1), var(--sky-2) 32%, var(--sky-3) 74%, var(--sky-4));
+}
+
+/* the flight path: dotted where planned, solid where flown */
+.track {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: calc(var(--edge) + var(--track-x));
+  width: 1px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.track path {
+  fill: none;
+  stroke: rgb(var(--hud-rgb) / .42);
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track path + path {
+  stroke: var(--hud);
+  stroke-width: 1.5;
+}
+
+.no-js .route::before {
+  content: "";
+  position: absolute;
+  top: 60px;
+  bottom: 0;
+  left: calc(var(--edge) + var(--track-x));
+  border-left: 1px dashed var(--line);
+}
+
+.glider {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: calc(var(--edge) + var(--track-x));
+  pointer-events: none;
+  will-change: transform;
+}
+
+.glider::before,
+.glider::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: -19px;
+  width: 36px;
+  height: 36px;
+}
+
+.glider::before {
+  background: radial-gradient(closest-side, var(--sky-1) 30%, rgb(var(--amber-rgb) / .28) 60%, transparent);
+  border-radius: 50%;
+}
+
+.glider::after {
+  left: -14px;
+  top: -17px;
+  width: 28px;
+  height: 28px;
+  background: var(--amber);
+  -webkit-mask: var(--i-glider) center / contain no-repeat;
+  mask: var(--i-glider) center / contain no-repeat;
+}
+
+.leg {
+  position: relative;
+  padding-top: 48px;
+}
+
+.leg > :last-child,
+.fold > div > :last-child {
+  margin-bottom: 0;
+}
+
+.leg > p,
+.fold p {
+  max-width: var(--measure);
+}
+
+/* waypoint: a mark on the flight path, a tag line, and the altitude there */
+.wpt {
+  position: relative;
+  max-width: var(--measure);
+  margin-bottom: 14px;
+}
+
+.wpt::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--track-x) - var(--gutter) - 6px);
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: var(--sky-1);
+  border: 1.5px solid var(--hud);
+  border-radius: 50%;
+  transition: background-color .3s, border-color .3s, box-shadow .3s;
+}
+
+.wpt.is-passed::before {
+  background: var(--hud);
+}
+
+.wpt.is-active::before {
+  background: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 4px rgb(var(--amber-rgb) / .22);
+}
+
+.wpt::after {
+  content: attr(data-alt) " ft";
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: rgb(var(--hud-rgb) / .85);
+  font: 400 .6875rem/20px var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.wpt__tag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 20px;
+  margin: 0;
+  padding-right: 6.4em;
+  color: var(--hud);
+  font: 400 .6875rem/20px var(--mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wpt__tag::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), rgb(var(--hud-rgb) / .08));
+}
+
+h2 {
+  margin: 4px 0 0;
+  color: #fff;
+  font: 700 clamp(1.3rem, 3.4vw, 1.625rem)/1.25 var(--display);
+  letter-spacing: -.012em;
+}
+
+h2 small {
+  margin-left: .35em;
+  color: var(--amber);
+  font: 400 .58em var(--mono);
+  letter-spacing: .1em;
+  vertical-align: .16em;
+}
+
+/* the collapsed bio is a flight plan: waypoints only */
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.js .fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .5s var(--ease), visibility 0s .5s;
+}
+
+.js .bio .leg {
+  padding-top: 22px;
+  transition: padding-top .5s var(--ease);
+}
+
+.js .bio.is-open .leg {
+  padding-top: 48px;
+}
+
+.js .bio.is-open .fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.no-js #expand-bio-btn,
+.no-js .visor,
+.no-js .cue {
+  display: none;
+}
+
+.no-js .launch {
+  margin-top: 0;
+}
+
+.no-js .launch__copy {
+  padding-top: clamp(52px, 11vh, 124px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 11px 16px 11px 13px;
+  background: rgb(var(--hud-rgb) / .06);
+  border: 1px solid var(--hud);
+  border-radius: 2px;
+  color: var(--hud);
+  font: 400 .6875rem/1 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+
+/* plus when collapsed, minus when open */
+.btn::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor 0 0) 50% / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 50% / 1.5px 100% no-repeat;
+}
+
+.btn[aria-expanded="true"]::before {
+  background-size: 100% 1.5px, 0 0;
+}
+
+.btn:hover {
+  background: var(--hud);
+  color: var(--sky-0);
+}
+
+/* top of the climb */
+.cloudbase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: var(--measure);
+  margin-top: 28px;
+  padding: 30px 0;
+  background:
+    radial-gradient(46% 58% at 24% 50%, rgb(255 255 255 / .1), transparent 72%),
+    radial-gradient(40% 50% at 70% 44%, rgb(255 255 255 / .07), transparent 72%);
+  color: var(--ink-2);
+  font: 400 .6875rem/20px var(--mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.cloudbase::before {
+  content: "";
+  flex: 1;
+  order: 1;
+  border-top: 1px dashed rgb(255 255 255 / .4);
+}
+
+.cloudbase::after {
+  content: attr(data-alt) " ft";
+  order: 2;
+  letter-spacing: .14em;
+}
+
+.cloudbase span::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--track-x) - var(--gutter) - 5px);
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--sky-2);
+  border: 1.5px solid var(--ink-2);
+  transform: rotate(45deg);
+}
+
+.cloudbase.is-passed span::before,
+.cloudbase.is-active span::before {
+  background: var(--ink-2);
+}
+
+.cloudbase + .leg {
+  padding-top: 28px;
+}
+
+/* ---------- Content ---------- */
+
+.list {
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  position: relative;
+  margin-bottom: .9em;
+  padding-left: 1.7em;
+}
+
+.list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .86em;
+  width: .8em;
+  height: 1px;
+  background: var(--hud);
+}
+
+ol.list {
+  counter-reset: item;
+}
+
+ol.list > li {
+  padding-left: 2.5em;
+  counter-increment: item;
+}
+
+ol.list > li::before {
+  content: counter(item, decimal-leading-zero);
+  top: .42em;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--hud);
+  font: 400 .75rem/1.6 var(--mono);
+  letter-spacing: .08em;
+}
+
+.list a {
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -.005em;
+  text-decoration-color: rgb(var(--hud-rgb) / .6);
+}
+
+.list a:hover {
+  color: var(--hud);
+}
+
+.leg > .list + p,
+.leg > p + .list {
+  margin-top: 1.2em;
+}
+
+/* links out, as radio presets */
+.goto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: var(--measure);
+}
+
+.goto a {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px 13px;
+  background: rgb(var(--hud-rgb) / .05);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink);
+  font: 700 1.0625rem/1.2 var(--display);
+  text-decoration: none;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+
+.goto small {
+  color: rgb(var(--hud-rgb) / .85);
+  font: 400 .625rem/1 var(--mono);
+  letter-spacing: .18em;
+}
+
+.goto a:hover {
+  background: rgb(var(--hud-rgb) / .14);
+  border-color: var(--hud);
+  color: #fff;
+}
+
+@media (min-width: 620px) {
+  .goto {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* photos, as frames from the onboard camera */
+.leg--wide .wpt {
+  max-width: none;
+}
+
+.frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frames a {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: rgb(255 255 255 / .05);
+  border-radius: 2px;
+  color: #fff;
+}
+
+.frames img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform .6s var(--ease), filter .3s;
 }
 
-.photo-grid a:hover img,
-.photo-grid a:focus img {
-  transform: scale(1.05);
+.frames a:hover img,
+.frames a:focus-visible img {
   filter: brightness(1.1);
+  transform: scale(1.045);
+}
+
+.frames span {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: .7em;
+  padding: 26px 9px 7px;
+  background: linear-gradient(rgb(4 10 23 / 0), rgb(4 10 23 / .82));
+  font: 400 .5625rem/1.4 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.frames b {
+  color: var(--hud);
+  font-weight: 400;
+}
+
+/* viewfinder corners on hover and focus */
+.frames a::after {
+  --c: linear-gradient(var(--hud) 0 0);
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background:
+    var(--c) 0 0 / 14px 1.5px, var(--c) 0 0 / 1.5px 14px,
+    var(--c) 100% 0 / 14px 1.5px, var(--c) 100% 0 / 1.5px 14px;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity .25s;
+}
+
+.frames a:hover::after,
+.frames a:focus-visible::after {
+  opacity: 1;
+}
+
+@media (min-width: 700px) {
+  .frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .frames span {
+    font-size: .625rem;
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 560px) {
+  /* keep the text clear of the altitude tape */
+  .route,
+  .lz__in {
+    padding-right: calc(var(--edge) + 124px);
+  }
+}
+
+/* ---------- Landing ---------- */
+
+.lz {
+  position: relative;
+  overflow: hidden;
+  padding: 0 0 176px;
+  background: linear-gradient(var(--sky-4), #24477a 34%, #4b4f86 56%, #94608a 73%, #dc8767 87%, #f7b966 96%, #ffd896);
+}
+
+.lz::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background: var(--sky-0);
+}
+
+.lz__in {
+  padding-left: calc(var(--edge) + var(--gutter));
+  padding-right: var(--edge);
+}
+
+.lz__title {
+  margin: 4px 0 0;
+  color: #fff;
+  font: 700 clamp(1.3rem, 3.4vw, 1.625rem)/1.25 var(--display);
+}
+
+.lz__log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 .6875rem/1.6 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.lz__sock {
+  position: absolute;
+  right: calc(var(--edge) + 10%);
+  bottom: 13px;
+  width: 62px;
+}
+
+/* ---------- fslightbox, restyled ---------- */
+
+html .fslightbox-container {
+  background: rgb(3 8 18 / .95);
+  font-family: var(--mono);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html .fslightbox-toolbar {
+  background: none;
+}
+
+html .fslightbox-svg-path {
+  fill: var(--hud);
+}
+
+html .fslightbox-toolbar-button:hover .fslightbox-svg-path,
+html .fslightbox-slide-btn-container:hover .fslightbox-svg-path {
+  fill: #fff;
+}
+
+html .fslightbox-slide-btn {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+html .fslightbox-slide-number-container {
+  max-width: none;
+  color: var(--hud);
+  font-size: .75rem;
+  letter-spacing: .12em;
+}
+
+html .fslightbox-slash {
+  background: var(--hud);
+}
+
+/* ---------- Motion, print ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cue::before {
+    opacity: 1;
+  }
+}
+
+@media print {
+  body,
+  .launch,
+  .route,
+  .lz {
+    background: none;
+    color: #000;
+  }
+
+  h1,
+  h2,
+  .list a,
+  .lz__title {
+    color: #000;
+    text-shadow: none;
+  }
+
+  .hud,
+  .alttape,
+  .visor,
+  .track,
+  .glider,
+  .cue,
+  .btn,
+  .lz__sock {
+    display: none;
+  }
+
+  .launch {
+    margin-top: 0;
+  }
+
+  .js .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  a,
+  .kicker,
+  .wpt__tag,
+  .wpt::after,
+  .lede,
+  .lz__log {
+    color: #333;
+  }
 }

@@ -1,18 +1,25 @@
-<!DOCTYPE HTML>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="no-js">
   <head>
     <meta charset="utf-8">
     <title>Kevin Bao</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="The Internet home of Kevin Bao: Seattle-based problem solver, engineering leader, and lifelong adventurer" />
+    <meta name="theme-color" content="#040a17" />
 
     <link rel="icon" type="img/ico" href="assets/piano.ico">
-    <link rel="preload" href="stylesheets/hack.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://assets.kevinbao.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@700&family=B612+Mono&family=Fira+Sans&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
     <link rel="stylesheet" href="stylesheets/base.css">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    <script>document.documentElement.className = 'js';</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/fslightbox@3.4.2/index.min.js"></script>
+    <script defer src="scripts/flight.js"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-7MPK0QFS3R"></script>
     <script>
@@ -25,145 +32,189 @@
   </head>
 
   <body>
-    <main>
-      <div>
-        <h1>Hi, I'm Kevin Zhao Bao.</h1>
+    <a class="skip" href="#main">Skip to content</a>
 
-        <div id="panorama" style="border-radius: 1%; display: block; margin: 0 auto 40px; width: 100%; aspect-ratio: 1;"></div>
-        <script>
-          pannellum.viewer('panorama', {
-            "type": "equirectangular",
-            "panorama": "https://assets.kevinbao.com/bridge_pano.avif",
-            "autoLoad": true,
-            "yaw": 160,
-            "pitch": -35,
-            "autoRotate": -2,
-            "autoRotateInactivityDelay": 5000,
-          });
-        </script>
-      </div>
+    <header class="hud">
+      <a class="hud__home" href="./" aria-label="Kevin Bao, home" aria-current="page">KZB</a>
+    </header>
 
-      <div>
-        <p>
-          I’m a problem solver, engineering leader, and lifelong adventurer.
-          As a 2nd generation Chinese-American, I grew up mostly in Ellicott City, Maryland and now live in Bellevue, Washington with my wife and our Australian Shepherd.
-          I grew up on blue crabs & Old Bay, loyalty to New England sports (thanks to being born in Rhode Island), and an enduring curiosity for how things work. This led me to Carnegie Mellon University, where I graduated at 20 with dual degrees in Computer Science and Economics, two passions that continue to shape how I think and build.
-        </p>
-
-        <button class="btn-outline" id="expand-bio-btn" onclick="toggleBio(event)" style="margin: 15px 0;">Click to expand bio</button>
-        <div id="hidden-bio" style="display: none;">
-          <p>
-            I began programming when I discovered TI Basic and Assembly on my calculator in middle school and this quickly became more interesting than most of my classes. Fortunately, many of my teachers were ok with this and actually encouraged me to explore this, even if it meant my math homework for the night would eventually reduce to pressing a couple of buttons on the calculator. I hope to inspire people around me in the same way those teachers and mentors did for me.
-          </p>
-          <p>
-            I started my software engineering career as an intern at Facebook pre-IPO in 2011. During that summer, I worked on the first version of Timeline (the Facebook profile) and tried to absorb as much as I could. More than the code, this internship taught me what it looks like when a technology company makes a generational bet. Witnessing the growth, optimism, and mantra of "Move Fast and Break Things" shaped how I think about product and execution to this day.
-          </p>
-          <p>
-            A year later, I started working on Windows user experience at Microsoft, first as an intern and then as a full time employee. My projects included start menu customization, first run experience, retail demo experience, and enabling ads in Windows as part of a transition to a free Windows business model. Yes, if you ever saw a suggested app in the Start menu, that was partially me. Sorry; there was really nothing I could do about it!
-          </p>
-          <p>
-            After helping enshittify a personally beloved product, I decided to look for something completely different and that’s when I dove into the startup world with Karat. I joined as the 2nd engineer and 8th overall employee and helped to build the Karat platform, invent interview engineering (interview methodology, questions, evaluation), and handle anything else that came up as one does at a startup. Over the course of five years, I wore many hats including late-night coding, hiring, product management, and people management. My proudest accomplishment was helping to build a team that can sustain itself successfully beyond my day-to-day tenure.
-          </p>
-          <p>
-            I then took a role at Assurance IQ, an insurtech company based out of Seattle. I joined post-acquisition to help build out the mortgage/personal loans business during COVID-era interest rates. By the end, I was accountable for our lead generation platform behind $500M+ in annual revenue across different types of insurance/financial products. I managed both product and platform engineering teams. Assurance turned out to be a massive learning opportunity and I’m grateful for the time spent there.
-          </p>
+    <main id="main">
+      <section class="launch">
+        <div class="launch__copy">
+          <p class="kicker">Flight log <i>/</i> Seattle, WA</p>
+          <h1>Hi, I'm <span>Kevin Zhao Bao<b>.</b></span></h1>
+          <p class="cue" aria-hidden="true">Scroll to launch</p>
         </div>
-        <script>
-          function toggleBio(event) {
-            const hiddenBio = document.getElementById('hidden-bio');
-            const expandBtn = document.getElementById('expand-bio-btn');
-            if (hiddenBio.style.display === 'none') {
-              hiddenBio.style.display = 'block';
-              expandBtn.textContent = 'Click to collapse bio';
-            } else {
-              hiddenBio.style.display = 'none';
-              expandBtn.textContent = 'Click to expand bio';
-            }
-          }
-        </script>
 
-        <p>
-          Today, I’m co-founder and CTO of <a href="https://www.moonsethealth.com" class="underline-animate">Moonset Health</a> (previously known as Summed AI). We started off building AI tooling for insurance but pivoted away from this as the sales cycle was simply too long. Today, we are building an AI scribe for nurses, starting with hospice and home health. We use speech and intelligence to automate charting and administrative work so nurses can focus on what matters. It’s a super practical application of AI to an industry that has been underserved technologically and overwhelmed by work. We attended Y Combinator’s first fall batch F24 and moved back to our home in Seattle after to continue building the business.
-        </p>
-        <p>
-          In my spare time, I enjoy being outdoors, playing music, and finding good food to eat.
-          In the winter, I try to spend nearly every weekend on the ski slopes and in the summer, you’ll find me flying around on my <a href="https://www.youtube.com/watch?v=jsnSWWotWR0" class="underline-animate">paraglider</a>.
-          I typically prefer lead climbing and am currently working on solidifying my ability to climb 5.12s; for boulders, I’m stuck somewhere around V7/8.
-          Music is a huge part of my life. If I’m not listening to something, I’m probably playing. Piano, flute, and guitar are my main instruments though I love to dabble and experiment with all kinds of sounds. I have perfect pitch so name any song and let’s jam!
-        </p>
-      </div>
+        <div class="visor">
+          <div id="panorama" role="application" aria-label="360° panorama: the view from launch. Drag to look around, or focus it and use the arrow keys."></div>
+        </div>
+      </section>
 
-      <div style="border-top: 1px solid #333; border-bottom: 1px solid #333; padding: 20px 0;">
-        <nav style="display: flex; flex-wrap: wrap; gap: 15px 30px; justify-content: center;">
-          <a href="reading" class="underline-animate">Reading List</a>
-          <a href="https://www.linkedin.com/in/kevin-bao-9125914b/" class="underline-animate">LinkedIn</a>
-          <a href="https://github.com/kzbao" class="underline-animate">Github</a>
-          <a href="https://www.youtube.com/@baomandu" class="underline-animate">Youtube</a>
-        </nav>
-      </div>
+      <div class="route">
+        <section class="leg">
+          <header class="wpt" data-wpt="Launch" data-alt="1850" data-hdg="160">
+            <p class="wpt__tag">Launch</p>
+            <h2>Origin</h2>
+          </header>
 
-      <div>
-        <p>Taken on Nikon D750 & Z8, DJI Mini 3 Pro, or Insta360 X4</p>
-      </div>
+          <p>
+            I’m a problem solver, engineering leader, and lifelong adventurer.
+            As a 2nd generation Chinese-American, I grew up mostly in Ellicott City, Maryland and now live in Bellevue, Washington with my wife and our Australian Shepherd.
+            I grew up on blue crabs &amp; Old Bay, loyalty to New England sports (thanks to being born in Rhode Island), and an enduring curiosity for how things work. This led me to Carnegie Mellon University, where I graduated at 20 with dual degrees in Computer Science and Economics, two passions that continue to shape how I think and build.
+          </p>
 
-      <div class="photo-grid">
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_0Z80454.avif">
-          <img src="https://assets.kevinbao.com/_0Z80454.avif" alt="Auroral Borealis" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC9779.avif">
-          <img src="https://assets.kevinbao.com/_DSC9779.avif" alt="Chasing the stars" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_1497.avif">
-          <img src="https://assets.kevinbao.com/DSC_1497.avif" alt="Black bear cub" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_0391.avif">
-          <img src="https://assets.kevinbao.com/DSC_0391.avif" alt="Grizzly bear" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DJI_0928.avif">
-          <img src="https://assets.kevinbao.com/DJI_0928.avif" alt="Padar Island" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC2577.avif">
-          <img src="https://assets.kevinbao.com/_DSC2577.avif" alt="Chain Lakes Loop" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC3390.avif">
-          <img src="https://assets.kevinbao.com/_DSC3390.avif" alt="Mountain goats" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC0706.avif">
-          <img src="https://assets.kevinbao.com/_DSC0706.avif" alt="Diamond Head" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC3513.avif">
-          <img src="https://assets.kevinbao.com/_DSC3513.avif" alt="Tiger" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DJI_0649.avif">
-          <img src="https://assets.kevinbao.com/DJI_0649.avif" alt="Gothic Basin" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/IMG_8289.avif">
-          <img src="https://assets.kevinbao.com/IMG_8289.avif" alt="Thunderbirds" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC2159.avif">
-          <img src="https://assets.kevinbao.com/_DSC2159.avif" alt="Teton Crest Trail" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC6004.avif">
-          <img src="https://assets.kevinbao.com/_DSC6004.avif" alt="Arashiyama Bamboo Forest" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/IMG_2249.avif">
-          <img src="https://assets.kevinbao.com/IMG_2249.avif" alt="Sunset" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC5963.avif">
-          <img src="https://assets.kevinbao.com/_DSC5963.avif" alt="Big Sur" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC5059.avif">
-          <img src="https://assets.kevinbao.com/_DSC5059.avif" alt="Denali" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC02098.avif">
-          <img src="https://assets.kevinbao.com/DSC02098.avif" alt="Wonderland Trail" loading="lazy" />
-        </a>
-        <a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_0363.avif">
-          <img src="https://assets.kevinbao.com/DSC_0363.avif" alt="Seattle" loading="lazy" />
-        </a>
+          <button class="btn" id="expand-bio-btn" type="button" aria-expanded="false" aria-controls="hidden-bio">Click to expand bio</button>
+        </section>
+
+        <div class="bio" id="hidden-bio">
+          <section class="leg">
+            <header class="wpt" data-wpt="Training hill" data-alt="1900" data-hdg="172">
+              <p class="wpt__tag">First lift</p>
+              <h2>Training hill</h2>
+            </header>
+            <div class="fold"><div>
+              <p>
+                I began programming when I discovered TI Basic and Assembly on my calculator in middle school and this quickly became more interesting than most of my classes. Fortunately, many of my teachers were ok with this and actually encouraged me to explore this, even if it meant my math homework for the night would eventually reduce to pressing a couple of buttons on the calculator. I hope to inspire people around me in the same way those teachers and mentors did for me.
+              </p>
+            </div></div>
+          </section>
+
+          <section class="leg">
+            <header class="wpt" data-wpt="Facebook" data-alt="2100" data-hdg="185">
+              <p class="wpt__tag">Thermal 1</p>
+              <h2>Facebook <small>2011</small></h2>
+            </header>
+            <div class="fold"><div>
+              <p>
+                I started my software engineering career as an intern at Facebook pre-IPO in 2011. During that summer, I worked on the first version of Timeline (the Facebook profile) and tried to absorb as much as I could. More than the code, this internship taught me what it looks like when a technology company makes a generational bet. Witnessing the growth, optimism, and mantra of "Move Fast and Break Things" shaped how I think about product and execution to this day.
+              </p>
+            </div></div>
+          </section>
+
+          <section class="leg">
+            <header class="wpt" data-wpt="Microsoft" data-alt="2800" data-hdg="204">
+              <p class="wpt__tag">Thermal 2</p>
+              <h2>Microsoft</h2>
+            </header>
+            <div class="fold"><div>
+              <p>
+                A year later, I started working on Windows user experience at Microsoft, first as an intern and then as a full time employee. My projects included start menu customization, first run experience, retail demo experience, and enabling ads in Windows as part of a transition to a free Windows business model. Yes, if you ever saw a suggested app in the Start menu, that was partially me. Sorry; there was really nothing I could do about it!
+              </p>
+            </div></div>
+          </section>
+
+          <section class="leg">
+            <header class="wpt" data-wpt="Karat" data-alt="3600" data-hdg="221">
+              <p class="wpt__tag">Thermal 3</p>
+              <h2>Karat</h2>
+            </header>
+            <div class="fold"><div>
+              <p>
+                After helping enshittify a personally beloved product, I decided to look for something completely different and that’s when I dove into the startup world with Karat. I joined as the 2nd engineer and 8th overall employee and helped to build the Karat platform, invent interview engineering (interview methodology, questions, evaluation), and handle anything else that came up as one does at a startup. Over the course of five years, I wore many hats including late-night coding, hiring, product management, and people management. My proudest accomplishment was helping to build a team that can sustain itself successfully beyond my day-to-day tenure.
+              </p>
+            </div></div>
+          </section>
+
+          <section class="leg">
+            <header class="wpt" data-wpt="Assurance IQ" data-alt="4700" data-hdg="236">
+              <p class="wpt__tag">Thermal 4</p>
+              <h2>Assurance IQ</h2>
+            </header>
+            <div class="fold"><div>
+              <p>
+                I then took a role at Assurance IQ, an insurtech company based out of Seattle. I joined post-acquisition to help build out the mortgage/personal loans business during COVID-era interest rates. By the end, I was accountable for our lead generation platform behind $500M+ in annual revenue across different types of insurance/financial products. I managed both product and platform engineering teams. Assurance turned out to be a massive learning opportunity and I’m grateful for the time spent there.
+              </p>
+            </div></div>
+          </section>
+        </div>
+
+        <section class="leg">
+          <header class="wpt" data-wpt="Moonset Health" data-alt="5500" data-hdg="248">
+            <p class="wpt__tag">Thermal 5</p>
+            <h2>Moonset Health <small>YC F24</small></h2>
+          </header>
+
+          <p>
+            Today, I’m co-founder and CTO of <a href="https://www.moonsethealth.com">Moonset Health</a> (previously known as Summed AI). We started off building AI tooling for insurance but pivoted away from this as the sales cycle was simply too long. Today, we are building an AI scribe for nurses, starting with hospice and home health. We use speech and intelligence to automate charting and administrative work so nurses can focus on what matters. It’s a super practical application of AI to an industry that has been underserved technologically and overwhelmed by work. We attended Y Combinator’s first fall batch F24 and moved back to our home in Seattle after to continue building the business.
+          </p>
+        </section>
+
+        <div class="cloudbase" data-wpt="Cloudbase" data-alt="6400" data-hdg="262" aria-hidden="true"><span>Cloudbase</span></div>
+
+        <section class="leg">
+          <header class="wpt" data-wpt="Free flight" data-alt="6300" data-hdg="290">
+            <p class="wpt__tag">On glide</p>
+            <h2>Free flight</h2>
+          </header>
+
+          <p>
+            In my spare time, I enjoy being outdoors, playing music, and finding good food to eat.
+            In the winter, I try to spend nearly every weekend on the ski slopes and in the summer, you’ll find me flying around on my <a href="https://www.youtube.com/watch?v=jsnSWWotWR0">paraglider</a>.
+            I typically prefer lead climbing and am currently working on solidifying my ability to climb 5.12s; for boulders, I’m stuck somewhere around V7/8.
+            Music is a huge part of my life. If I’m not listening to something, I’m probably playing. Piano, flute, and guitar are my main instruments though I love to dabble and experiment with all kinds of sounds. I have perfect pitch so name any song and let’s jam!
+          </p>
+        </section>
+
+        <section class="leg">
+          <header class="wpt" data-wpt="Elsewhere" data-alt="4900" data-hdg="304">
+            <p class="wpt__tag">Go to</p>
+            <h2>Elsewhere</h2>
+          </header>
+
+          <nav class="goto" aria-label="Links">
+            <a href="reading"><small aria-hidden="true">NAV 1</small>Reading List</a>
+            <a href="https://www.linkedin.com/in/kevin-bao-9125914b/"><small aria-hidden="true">COM 1</small>LinkedIn</a>
+            <a href="https://github.com/kzbao"><small aria-hidden="true">COM 2</small>Github</a>
+            <a href="https://www.youtube.com/@baomandu"><small aria-hidden="true">COM 3</small>Youtube</a>
+          </nav>
+        </section>
+
+        <section class="leg leg--wide">
+          <header class="wpt" data-wpt="Photos" data-alt="3800" data-hdg="286">
+            <p class="wpt__tag">Final glide</p>
+            <h2>Photos</h2>
+          </header>
+
+          <p>Taken on Nikon D750 &amp; Z8, DJI Mini 3 Pro, or Insta360 X4</p>
+
+          <ul class="frames">
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_0Z80454.avif"><img src="https://assets.kevinbao.com/_0Z80454.avif" alt="Auroral Borealis" width="2500" height="1667" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC9779.avif"><img src="https://assets.kevinbao.com/_DSC9779.avif" alt="Chasing the stars" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_1497.avif"><img src="https://assets.kevinbao.com/DSC_1497.avif" alt="Black bear cub" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_0391.avif"><img src="https://assets.kevinbao.com/DSC_0391.avif" alt="Grizzly bear" width="2500" height="1667" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DJI_0928.avif"><img src="https://assets.kevinbao.com/DJI_0928.avif" alt="Padar Island" width="2500" height="1875" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC2577.avif"><img src="https://assets.kevinbao.com/_DSC2577.avif" alt="Chain Lakes Loop" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC3390.avif"><img src="https://assets.kevinbao.com/_DSC3390.avif" alt="Mountain goats" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC0706.avif"><img src="https://assets.kevinbao.com/_DSC0706.avif" alt="Diamond Head" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC3513.avif"><img src="https://assets.kevinbao.com/_DSC3513.avif" alt="Tiger" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DJI_0649.avif"><img src="https://assets.kevinbao.com/DJI_0649.avif" alt="Gothic Basin" width="2500" height="1875" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/IMG_8289.avif"><img src="https://assets.kevinbao.com/IMG_8289.avif" alt="Thunderbirds" width="2500" height="1667" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC2159.avif"><img src="https://assets.kevinbao.com/_DSC2159.avif" alt="Teton Crest Trail" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC6004.avif"><img src="https://assets.kevinbao.com/_DSC6004.avif" alt="Arashiyama Bamboo Forest" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/IMG_2249.avif"><img src="https://assets.kevinbao.com/IMG_2249.avif" alt="Sunset" width="2500" height="1875" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC5963.avif"><img src="https://assets.kevinbao.com/_DSC5963.avif" alt="Big Sur" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/_DSC5059.avif"><img src="https://assets.kevinbao.com/_DSC5059.avif" alt="Denali" width="2500" height="1669" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC02098.avif"><img src="https://assets.kevinbao.com/DSC02098.avif" alt="Wonderland Trail" width="2500" height="1667" loading="lazy" decoding="async" /></a></li>
+            <li><a data-fslightbox="gallery" href="https://assets.kevinbao.com/DSC_0363.avif"><img src="https://assets.kevinbao.com/DSC_0363.avif" alt="Seattle" width="2500" height="1667" loading="lazy" decoding="async" /></a></li>
+          </ul>
+        </section>
       </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/fslightbox@3.4.2/index.min.js"></script>
+    <footer class="lz">
+      <div class="lz__in">
+        <div class="wpt" data-wpt="Landing" data-alt="180" data-hdg="202">
+          <p class="wpt__tag">LZ</p>
+          <p class="lz__title">Touchdown.</p>
+        </div>
+        <p class="lz__log"><span data-flight-log hidden></span><a href="#top">Relaunch</a></p>
+      </div>
+      <svg class="lz__sock" viewBox="0 0 90 92" aria-hidden="true">
+        <path d="M14 6v86" fill="none" stroke="#040a17" stroke-width="3" />
+        <path d="M16 12l14 1.4v23.2L16 38zM44 14.8l14 1.4v17.6l-14 1.4zM72 17.6L86 19v12l-14 1.4z" fill="#ff7a3d" />
+        <path d="M30 13.4l14 1.4v20.4l-14 1.4zM58 16.2l14 1.4v14.8l-14 1.4z" fill="#fff4e0" />
+      </svg>
+    </footer>
   </body>
 </html>
