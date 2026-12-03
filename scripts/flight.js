@@ -157,7 +157,7 @@
 
   /* ---------- The flight ---------- */
 
-  const pano = { on: false, yaw: 160, span: 1 };
+  const pano = { on: false, yaw: 340, span: 1 };
   const log = doc.querySelector('[data-flight-log]');
   let raf = 0;
   let clock = 0;
@@ -204,8 +204,8 @@
     }
 
     // wind picks up and veers with height
-    const windFrom = wrap360(202 + (alt - 180) * 0.0085);
-    const windKt = 4 + (alt - 180) * 0.0019;
+    const windFrom = wrap360(202 + alt * 0.0085);
+    const windKt = 4 + alt * 0.0019;
 
     const altText = feet(alt);
     put('alt', altText);
@@ -271,7 +271,7 @@
     }, spin && { autoRotate: spin, autoRotateInactivityDelay: 5000 }));
 
     const overlay = make('div', 'visor__hud', `
-      <p class="visor__note"><b>Launch view 360\u00b0</b><span class="by-mouse">Drag to look around</span><span class="by-touch">Swipe sideways to look around</span><span class="by-keys">Arrow keys to look around</span><span data-i="look"></span></p>
+      <p class="visor__note"><b>Launch view 360\u00b0</b><span class="by-mouse">Drag to look around</span><span class="by-touch">Swipe sideways to look around</span><span class="by-keys">Arrow keys to look around</span></p>
       <div class="ladder"></div>
       <svg class="reticle" viewBox="0 0 54 22"><circle cx="27" cy="14" r="6"/><path d="M0 14h21M33 14h21M27 8V1"/></svg>`);
     overlay.setAttribute('aria-hidden', 'true');
@@ -293,7 +293,8 @@
     pano.visor = visor;
     pano.read = () => {
       if (!viewer.isLoaded()) return;
-      pano.yaw = wrap360(viewer.getYaw());
+      // the panorama's centre (yaw 0) faces south
+      pano.yaw = wrap360(viewer.getYaw() + 180);
       const pitch = viewer.getPitch();
       const focal = visor.clientWidth / 2 / Math.tan(viewer.getHfov() * Math.PI / 360);
       const key = pitch.toFixed(2) + focal.toFixed(1);
@@ -305,7 +306,6 @@
         el.hidden = Math.abs(off) > 60 || (sparse && deg % 20 !== 0);
         el.style.transform = `translate3d(0,${(focal * Math.tan(off * Math.PI / 180)).toFixed(1)}px,0)`;
       });
-      put('look', `Pitch ${pitch < 0 ? '\u2212' : '+'}${pad(Math.abs(Math.round(pitch)))}\u00b0`);
     };
 
     viewer.on('load', () => {
